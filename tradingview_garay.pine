@@ -1,0 +1,23 @@
+//@version=5
+indicator("LOS GARAY TRADING PRO LIVE", overlay=true)
+secret = input.string("CAMBIA_ESTA_CLAVE", "Clave webhook (igual a WEBHOOK_SECRET)")
+fast = ta.ema(close, 9)
+slow = ta.ema(close, 21)
+rsi = ta.rsi(close, 14)
+[macdLine, signalLine, hist] = ta.macd(close, 12, 26, 9)
+atr = ta.atr(14)
+volOk = volume > ta.sma(volume, 20)
+buy = ta.crossover(fast, slow) and rsi > 50 and macdLine > signalLine and volOk
+sell = ta.crossunder(fast, slow) and rsi < 50 and macdLine < signalLine and volOk
+plot(fast, color=color.aqua, title="EMA 9")
+plot(slow, color=color.orange, title="EMA 21")
+plotshape(buy, title="Posible compra", style=shape.labelup, text="GARAY BUY", color=color.green, textcolor=color.white, location=location.belowbar)
+plotshape(sell, title="Posible venta", style=shape.labeldown, text="GARAY SELL", color=color.red, textcolor=color.white, location=location.abovebar)
+if buy
+    alert('{"secret":"' + secret + '","side":"BUY","symbol":"' + syminfo.ticker + '","timeframe":"' + timeframe.period + '","price":' + str.tostring(close) + ',"atr":' + str.tostring(atr) + ',"confidence":70}', alert.freq_once_per_bar_close)
+if sell
+    alert('{"secret":"' + secret + '","side":"SELL","symbol":"' + syminfo.ticker + '","timeframe":"' + timeframe.period + '","price":' + str.tostring(close) + ',"atr":' + str.tostring(atr) + ',"confidence":70}', alert.freq_once_per_bar_close)
+// En TradingView crea una alerta con condición:
+// "LOS GARAY TRADING PRO LIVE" -> "Any alert() function call".
+// Activa Webhook URL y coloca https://TU-DOMINIO/webhook.
+// Cambia la clave de arriba para que coincida con WEBHOOK_SECRET del servidor.
